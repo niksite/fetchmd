@@ -1,3 +1,5 @@
+"""CLI entrypoint for fetchmd."""
+
 from __future__ import annotations
 
 import argparse
@@ -7,6 +9,12 @@ from .core import _fetchmd, html_to_markdown
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run the fetchmd CLI and print Markdown to stdout.
+
+    Returns:
+        Exit code.
+
+    """
     parser = argparse.ArgumentParser(prog="fetchmd")
     parser.add_argument("url", help="URL or '-' to read HTML from stdin")
     parser.add_argument("--raw", action="store_true", help="Skip readability and convert full HTML")

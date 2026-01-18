@@ -1,6 +1,8 @@
+from typing import NoReturn
+
 import respx
 
-import fetchmd.core as core
+from fetchmd import core
 
 
 @respx.mock
@@ -8,7 +10,9 @@ def test_html_uses_readability_by_default(monkeypatch):
     html = "<html><body><article><p>Hello</p></article></body></html>"
     respx.get("https://example.com").respond(200, headers={"Content-Type": "text/html"}, text=html)
 
-    monkeypatch.setattr(core, "_extract_readable_html", lambda _html: "<article><p>Hello</p></article>")
+    monkeypatch.setattr(
+        core, "_extract_readable_html", lambda _html: "<article><p>Hello</p></article>"
+    )
     monkeypatch.setattr(core, "_convert_html_to_markdown", lambda _html: "Hello")
 
     assert core.fetchmd("https://example.com") == "Hello"
@@ -19,12 +23,13 @@ def test_readability_failure_falls_back(monkeypatch):
     html = "<html><body><p>Fallback</p></body></html>"
     respx.get("https://example.com").respond(200, headers={"Content-Type": "text/html"}, text=html)
 
-    def boom(_html):
-        raise ValueError("bad")
+    def boom(_html) -> NoReturn:
+        msg = "bad"
+        raise ValueError(msg)
 
     seen = {}
 
-    def capture(_html):
+    def capture(_html) -> str:
         seen["html"] = _html
         return "ok"
 

@@ -1,5 +1,10 @@
+"""Core fetch and conversion helpers for fetchmd."""
+
 from __future__ import annotations
 
+import contextlib
+
+import html2text
 import httpx
 from lxml import html as lxml_html
 from readability import Document
@@ -16,8 +21,6 @@ def _extract_readable_html(html: str) -> str:
 
 
 def _convert_html_to_markdown(html: str) -> str:
-    import html2text
-
     h = html2text.HTML2Text()
     h.body_width = 0
     return h.handle(html)
@@ -32,14 +35,18 @@ def _absolutize_html(html: str, *, base_url: str | None) -> str:
 
 
 def html_to_markdown(html: str, *, base_url: str | None, raw: bool) -> str:
+    """Convert HTML to Markdown, optionally using readability and absolutizing links.
+
+    Returns:
+        Markdown string.
+
+    """
     if raw:
         html = _absolutize_html(html, base_url=base_url)
         return _convert_html_to_markdown(html)
 
-    try:
+    with contextlib.suppress(Exception):
         html = _extract_readable_html(html)
-    except Exception:
-        pass
 
     html = _absolutize_html(html, base_url=base_url)
     return _convert_html_to_markdown(html)
@@ -59,4 +66,10 @@ def _fetchmd(url: str, *, raw: bool) -> str:
 
 
 def fetchmd(url: str) -> str:
+    """Fetch a URL and return Markdown.
+
+    Returns:
+        Markdown string.
+
+    """
     return _fetchmd(url, raw=False)

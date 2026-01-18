@@ -1,4 +1,4 @@
-from fetchmd.core import _absolutize_html
+from fetchmd import core
 
 
 def test_absolutize_links_and_images():
@@ -8,7 +8,7 @@ def test_absolutize_links_and_images():
       <img src="images/logo.png" />
     </body></html>
     """
-    out = _absolutize_html(html, base_url="https://example.com/base/")
+    out = core._absolutize_html(html, base_url="https://example.com/base/")
     assert "https://example.com/docs" in out
     assert "https://example.com/base/images/logo.png" in out
 
@@ -19,5 +19,5 @@ def test_absolutize_form_action():
       <form action="/submit"><button>Go</button></form>
     </body></html>
     """
-    out = _absolutize_html(html, base_url="https://example.com/base/")
+    out = core._absolutize_html(html, base_url="https://example.com/base/")
     assert "https://example.com/submit" in out
