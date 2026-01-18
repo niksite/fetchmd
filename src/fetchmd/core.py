@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from urllib.parse import urljoin
-
 import httpx
 from lxml import html as lxml_html
 from readability import Document
@@ -29,13 +27,7 @@ def _absolutize_html(html: str, *, base_url: str | None) -> str:
     if not base_url:
         return html
     tree = lxml_html.fromstring(html)
-    for el in tree.iter():
-        href = el.get("href")
-        if href:
-            el.set("href", urljoin(base_url, href))
-        src = el.get("src")
-        if src:
-            el.set("src", urljoin(base_url, src))
+    tree.make_links_absolute(base_url)
     return lxml_html.tostring(tree, encoding="unicode")
 
 
