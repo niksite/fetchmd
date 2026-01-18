@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .core import _convert_html_to_markdown, _fetchmd, fetchmd
+from .core import _fetchmd, html_to_markdown
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.url == "-":
         html = sys.stdin.read()
-        md = _convert_html_to_markdown(html) if args.raw else _convert_html_to_markdown(html)
+        md = html_to_markdown(html, base_url=None, raw=args.raw)
         print(md)
         return 0
 

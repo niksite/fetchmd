@@ -39,6 +39,20 @@ def _absolutize_html(html: str, *, base_url: str | None) -> str:
     return lxml_html.tostring(tree, encoding="unicode")
 
 
+def html_to_markdown(html: str, *, base_url: str | None, raw: bool) -> str:
+    if raw:
+        html = _absolutize_html(html, base_url=base_url)
+        return _convert_html_to_markdown(html)
+
+    try:
+        html = _extract_readable_html(html)
+    except Exception:
+        pass
+
+    html = _absolutize_html(html, base_url=base_url)
+    return _convert_html_to_markdown(html)
+
+
 def _fetchmd(url: str, *, raw: bool) -> str:
     headers = {"Accept": ACCEPT_HEADER, "User-Agent": USER_AGENT}
     with httpx.Client(follow_redirects=True, headers=headers, timeout=10.0) as client:
@@ -49,18 +63,7 @@ def _fetchmd(url: str, *, raw: bool) -> str:
         return resp.text
 
     html = resp.text
-    base_url = str(resp.url)
-    if raw:
-        html = _absolutize_html(html, base_url=base_url)
-        return _convert_html_to_markdown(html)
-
-    try:
-        html = _extract_readable_html(html)
-    except Exception:
-        html = resp.text
-
-    html = _absolutize_html(html, base_url=base_url)
-    return _convert_html_to_markdown(html)
+    return html_to_markdown(html, base_url=str(resp.url), raw=raw)
 
 
 def fetchmd(url: str) -> str:

@@ -6,7 +6,7 @@ from fetchmd import cli
 
 def test_cli_reads_stdin(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO("<p>Hello</p>"))
-    monkeypatch.setattr(cli, "_convert_html_to_markdown", lambda _html: "Hello")
+    monkeypatch.setattr(cli, "html_to_markdown", lambda _html, base_url, raw: "Hello")
 
     cli.main(["-"])
     out = capsys.readouterr().out
@@ -19,3 +19,12 @@ def test_cli_url_calls_fetch(monkeypatch, capsys):
     cli.main(["https://example.com"])
     out = capsys.readouterr().out
     assert out.strip() == "OK"
+
+
+def test_cli_raw_skips_readability(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "stdin", io.StringIO("<p>Raw</p>"))
+    monkeypatch.setattr(cli, "html_to_markdown", lambda _html, base_url, raw: "RAW")
+
+    cli.main(["--raw", "-"])
+    out = capsys.readouterr().out
+    assert out.strip() == "RAW"
