@@ -1,13 +1,53 @@
-# fetchmd
-Python library and CLI to fetch any web page as Markdown
+# FetchMD
 
-## Usage
+Fetch any web page as clean Markdown.
+
+## Features
+
+- Fetches a URL and returns Markdown (sync, minimal API).
+- Prefers Markdown/plain responses via `Accept`, falls back to HTML conversion.
+- Extracts main content with readability by default.
+- Absolutizes links and images for fetched URLs.
+- Supports piping raw HTML via stdin.
+
+## Install
+
+Requires Python >= 3.10.
 
 ```bash
+uv tool install fetchmd
+```
+
+## CLI
+
+```bash
+# Run without installing
 uv run fetchmd https://example.com
 
-curl https://example.com | uv run fetchmd -
+# Install once, then:
+fetchmd https://example.com
+
+# Read raw HTML from stdin
+curl https://example.com | fetchmd -
+
+# Skip readability, convert full HTML
+fetchmd --raw https://example.com
 ```
+
+## Python API
+
+```python
+from fetchmd import fetchmd
+
+md = fetchmd("https://example.com")
+```
+
+## Behavior
+
+- `text/markdown` and `text/plain` are returned as-is.
+- HTML is cleaned with readability unless `--raw` is used.
+- Relative `href` and `src` are converted to absolute URLs for fetched pages.
+- When reading from stdin (`-`), there is no base URL, so links remain unchanged.
 
 ## Testing
 

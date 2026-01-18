@@ -8,6 +8,11 @@ license = { file = "LICENSE" }
 authors = [{ name = "Nikolay Panov", email = "github@npanov.com" }]
 dependencies = ["httpx", "lxml", "readability-lxml", "html2text"]
 
+[project.urls]
+Homepage = "https://github.com/niksite/fetchmd"
+Repository = "https://github.com/niksite/fetchmd"
+Issues = "https://github.com/niksite/fetchmd/issues"
+
 [project.scripts]
 fetchmd = "fetchmd.cli:main"
 
