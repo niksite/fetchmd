@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from urllib.parse import urljoin
+
 import httpx
+from lxml import html as lxml_html
 from readability import Document
 
 ACCEPT_HEADER = (
@@ -22,6 +25,20 @@ def _convert_html_to_markdown(html: str) -> str:
     return h.handle(html)
 
 
+def _absolutize_html(html: str, *, base_url: str | None) -> str:
+    if not base_url:
+        return html
+    tree = lxml_html.fromstring(html)
+    for el in tree.iter():
+        href = el.get("href")
+        if href:
+            el.set("href", urljoin(base_url, href))
+        src = el.get("src")
+        if src:
+            el.set("src", urljoin(base_url, src))
+    return lxml_html.tostring(tree, encoding="unicode")
+
+
 def _fetchmd(url: str, *, raw: bool) -> str:
     headers = {"Accept": ACCEPT_HEADER, "User-Agent": USER_AGENT}
     with httpx.Client(follow_redirects=True, headers=headers, timeout=10.0) as client:
@@ -32,7 +49,9 @@ def _fetchmd(url: str, *, raw: bool) -> str:
         return resp.text
 
     html = resp.text
+    base_url = str(resp.url)
     if raw:
+        html = _absolutize_html(html, base_url=base_url)
         return _convert_html_to_markdown(html)
 
     try:
@@ -40,6 +59,7 @@ def _fetchmd(url: str, *, raw: bool) -> str:
     except Exception:
         html = resp.text
 
+    html = _absolutize_html(html, base_url=base_url)
     return _convert_html_to_markdown(html)
 
 
